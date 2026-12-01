@@ -1,0 +1,14 @@
+{
+  "title": "Quarterly Report",
+  "subtitle": "January to March 2031",
+  "author": "Acme GmbH",
+  "date": "17 May 2031",
+  "sections": [
+    { "heading": "Summary", "body": ["Revenue grew by twelve percent over the previous quarter, carried by recurring contracts. Costs stayed flat."] },
+    { "heading": "Outlook", "body": ["Two larger projects start in the second quarter.", "Hiring for one additional engineer is under way."] }
+  ],
+  "table": {
+    "columns": ["Month", "Revenue", "Costs"],
+    "rows": [["January", "41,200", "28,900"], ["February", "44,750", "29,100"], ["March", "47,300", "29,400"]]
+  }
+}

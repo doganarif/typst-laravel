@@ -1,0 +1,15 @@
+{
+  "number": "INV-2031-0042",
+  "date": "17 May 2031",
+  "due": "31 May 2031",
+  "currency": "EUR",
+  "tax_rate": 19,
+  "seller": { "name": "Acme GmbH", "address": ["Musterstraße 1", "10115 Berlin"], "vat_id": "DE123456789" },
+  "buyer": { "name": "Globex AG", "address": ["Hauptstraße 20", "80331 München"] },
+  "lines": [
+    { "description": "Design system audit", "quantity": 1, "unit_price": 2400 },
+    { "description": "Frontend development, per day", "quantity": 6, "unit_price": 880 },
+    { "description": "Hosting, May 2031", "quantity": 1, "unit_price": 49.5 }
+  ],
+  "notes": "Payable within 14 days. Thank you for your business."
+}

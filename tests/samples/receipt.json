@@ -1,0 +1,12 @@
+{
+  "merchant": "Café Linde",
+  "number": "000482",
+  "date": "17 May 2031 09:41",
+  "currency": "EUR",
+  "paid_with": "Card",
+  "items": [
+    { "name": "Flat white", "price": 3.8 },
+    { "name": "Cinnamon bun", "price": 3.2 },
+    { "name": "Sparkling water", "price": 2.5 }
+  ]
+}

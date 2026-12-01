@@ -1,0 +1,13 @@
+{
+  "date": "17 May 2031",
+  "subject": "Confirmation of your order",
+  "sender": { "name": "Acme GmbH", "address": ["Musterstraße 1", "10115 Berlin"] },
+  "recipient": { "name": "Globex AG", "address": ["Hauptstraße 20", "80331 München"] },
+  "body": [
+    "Dear Ms. Keller,",
+    "thank you for your order of 12 May. We have scheduled the work to begin on 2 June and expect to deliver the first results two weeks later.",
+    "Should anything change on your side before then, a short reply to this letter is enough."
+  ],
+  "closing": "Kind regards,",
+  "signature": "Jonas Weber"
+}

@@ -1,0 +1,30 @@
+[package]
+name = "typst-laravel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+exclude = ["/art", "/.github"]
+description = "Typst for Laravel Rust: PDFs and images rendered in-process, without Chrome"
+license = "MIT"
+repository = "https://github.com/doganarif/typst-laravel"
+keywords = ["laravel", "pdf", "typst"]
+categories = ["web-programming", "template-engine"]
+
+[dependencies]
+ciborium = "0.2"
+laravel-rust = { version = "0.1", default-features = false }
+serde = "1"
+serde_json = "1"
+tracing = "0.1"
+typst = "0.15"
+typst-kit = { version = "0.15", default-features = false, features = ["embedded-fonts", "scan-fonts"] }
+typst-layout = "0.15"
+typst-pdf = "0.15"
+typst-render = "0.15"
+
+[lints.rust]
+missing_debug_implementations = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
