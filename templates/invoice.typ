@@ -13,7 +13,19 @@
 #let label(body) = text(8pt, fill: luma(110), tracking: 0.08em, upper(body))
 
 #set document(title: "Invoice " + invoice.number, author: invoice.seller.name)
-#set page(paper: "a4", margin: (x: 2.2cm, top: 2.4cm, bottom: 2.8cm))
+#set page(
+  paper: "a4",
+  margin: (x: 2.2cm, top: 2.4cm, bottom: 2.8cm),
+  footer: context {
+    set text(8pt, fill: luma(110))
+    let pages = counter(page).final().first()
+    grid(
+      columns: (1fr, auto),
+      if "vat_id" in invoice.seller [#invoice.seller.name · VAT ID #invoice.seller.vat_id],
+      if pages > 1 [Page #here().page() of #pages],
+    )
+  },
+)
 #set text(size: 10pt)
 #if "xml" in invoice {
   pdf.attach(
@@ -65,7 +77,7 @@
   table.hline(stroke: 0.6pt),
 )
 
-#align(right, grid(
+#align(right, block(breakable: false, grid(
   columns: 2,
   column-gutter: 2.4em,
   row-gutter: 0.8em,
@@ -73,14 +85,10 @@
   [Net], money(net),
   [VAT #invoice.tax_rate%], money(tax),
   strong[Total], strong(money(net + tax)),
-))
+)))
 
 #if "notes" in invoice [
   #v(1cm)
   #label[Notes] \
   #invoice.notes
 ]
-
-#if "vat_id" in invoice.seller {
-  place(bottom, dy: 1.4cm, text(8pt, fill: luma(110))[#invoice.seller.name · VAT ID #invoice.seller.vat_id])
-}
