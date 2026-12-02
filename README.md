@@ -87,25 +87,22 @@ invoice.typ:12:5: unknown variable: invocie
 
 ## Electronic invoices
 
-`archival` renders a PDF/A-3b, the format that ZUGFeRD and Factur-X invoices are carried in. The
-template attaches the invoice XML, as the starter invoice does when its data has `xml`:
-
-```typst
-#pdf.attach(
-  "factur-x.xml",
-  bytes(invoice.xml),
-  relationship: "alternative",
-  mime-type: "application/xml",
-  description: "Factur-X invoice",
-)
-```
+`factur_x` renders a Factur-X (ZUGFeRD) invoice: a PDF/A-3b that carries the invoice as XML and
+names its profile in the metadata. Any template works unchanged, and the profile is read from the
+XML:
 
 ```rust
-typst.archival("invoice", &invoice).await
+typst.factur_x("invoice", &invoice, &xml).await
 ```
 
-Typst does not write the Factur-X metadata block yet, and this crate does not create the XML. The
-result is a PDF/A-3 with your XML attached, which a strict ZUGFeRD validator will still flag.
+The files it writes pass the Mustang 2.26.0 validator (PDF/A-3b, metadata and XML) for the MINIMUM,
+BASIC WL, BASIC, EN 16931 and EXTENDED profiles, checked with the official sample invoices.
+
+This crate does not create the XML, and it can't check that the page shows what the XML says. That
+part is yours. XRechnung is not supported.
+
+`archival` renders a plain PDF/A-3b, for documents that only need to be archived. A template can
+attach files to it with `pdf.attach`.
 
 ## Testing
 

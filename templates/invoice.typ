@@ -1,6 +1,5 @@
 // Data: number, date, due, currency, tax_rate (percent), lines of { description, quantity, unit_price },
-// seller and buyer of { name, address (lines) }, and optionally seller.vat_id, notes and xml.
-// With xml, the Factur-X XML of the invoice, render it with `archival` to attach it.
+// seller and buyer of { name, address (lines) }, and optionally seller.vat_id and notes.
 #let invoice = cbor("data.cbor")
 
 #let money(amount) = {
@@ -27,16 +26,6 @@
   },
 )
 #set text(size: 10pt)
-#if "xml" in invoice {
-  pdf.attach(
-    "factur-x.xml",
-    bytes(invoice.xml),
-    relationship: "alternative",
-    mime-type: "application/xml",
-    description: "Factur-X invoice",
-  )
-}
-
 #grid(
   columns: (1fr, auto),
   [

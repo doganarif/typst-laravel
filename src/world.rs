@@ -13,12 +13,14 @@ use typst_layout::PagedDocument;
 use typst_pdf::{PdfOptions, PdfStandard, PdfStandards, Timestamp};
 use typst_render::RenderOptions;
 
+use crate::factur_x::{self, Invoice};
+
 /// What a template is rendered to.
-#[derive(Clone, Copy)]
 pub(crate) enum Format {
     Pdf,
     Archival,
     Png,
+    Invoice(Invoice),
 }
 
 /// What every render shares: the standard library and the fonts, both costly to build.
@@ -46,14 +48,22 @@ impl Engine {
         main: &str,
         data: Vec<u8>,
         now: &ZonedDateTime,
-        format: Format,
+        format: &Format,
     ) -> laravel::Result<Vec<u8>> {
+        let mut stand_ins = vec![("data.cbor", Bytes::new(data))];
+        let main = match format {
+            Format::Invoice(invoice) => {
+                stand_ins.extend(invoice.files(main));
+                factur_x::MAIN
+            }
+            _ => main,
+        };
         let main = VirtualPath::new(main).map_err(|error| laravel::Error::msg(format!("{main}: {error}")))?;
         let world = Page {
             engine: self,
             files: FileStore::new(Files {
                 root: &self.root,
-                data: Bytes::new(data),
+                stand_ins,
             }),
             main: FileId::new(RootedPath::new(VirtualRoot::Project, main)),
             now,
@@ -76,21 +86,25 @@ impl Engine {
     }
 }
 
-/// The project directory, with the data of this render standing in for every `data.cbor`.
+/// The project directory, with the files of this render standing in for any file of their name.
 struct Files<'a> {
     root: &'a FsRoot,
-    data: Bytes,
+    stand_ins: Vec<(&'static str, Bytes)>,
 }
 
 impl FileLoader for Files<'_> {
     fn load(&self, id: FileId) -> FileResult<Bytes> {
-        match id.root() {
-            VirtualRoot::Project if id.vpath().file_name() == Some("data.cbor") => Ok(self.data.clone()),
-            VirtualRoot::Project => self.root.load(id.vpath()),
-            VirtualRoot::Package(_) => Err(FileError::Package(PackageError::Other(Some(
+        if let VirtualRoot::Package(_) = id.root() {
+            return Err(FileError::Package(PackageError::Other(Some(
                 "packages are not supported".into(),
-            )))),
+            ))));
         }
+        let stand_in = self
+            .stand_ins
+            .iter()
+            .find(|(name, _)| id.vpath().file_name() == Some(name));
+
+        stand_in.map_or_else(|| self.root.load(id.vpath()), |(_, bytes)| Ok(bytes.clone()))
     }
 }
 
@@ -106,13 +120,13 @@ struct Page<'a> {
 }
 
 impl Page<'_> {
-    fn export(&self, document: &PagedDocument, format: Format) -> laravel::Result<Vec<u8>> {
+    fn export(&self, document: &PagedDocument, format: &Format) -> laravel::Result<Vec<u8>> {
         let standards = match format {
             Format::Png => {
                 return Ok(typst_render::render(&document.pages()[0], &RenderOptions::default()).encode_png()?);
             }
             Format::Pdf => PdfStandards::default(),
-            Format::Archival => PdfStandards::new(&[PdfStandard::A_3b])
+            Format::Archival | Format::Invoice(_) => PdfStandards::new(&[PdfStandard::A_3b])
                 .map_err(|error| laravel::Error::msg(error.message().as_str()))?,
         };
         let options = PdfOptions {
@@ -120,8 +134,12 @@ impl Page<'_> {
             timestamp: self.timestamp(),
             ..PdfOptions::default()
         };
+        let pdf = typst_pdf::pdf(document, &options).map_err(|errors| self.report(&errors))?;
 
-        typst_pdf::pdf(document, &options).map_err(|errors| self.report(&errors))
+        match format {
+            Format::Invoice(invoice) => invoice.stamp(pdf),
+            _ => Ok(pdf),
+        }
     }
 
     fn timestamp(&self) -> Option<Timestamp> {

@@ -22,6 +22,7 @@
 
 #![warn(missing_docs)]
 
+mod factur_x;
 mod templates;
 mod world;
 
@@ -36,6 +37,7 @@ use laravel::http::{IntoResponse, Response, header};
 use serde::Serialize;
 use serde_json::Value as Json;
 
+use crate::factur_x::Invoice;
 use crate::world::{Engine, Format};
 
 /// Registers [`Typst`] for the templates in `resources/pdf`, and the `typst:template` command.
@@ -91,6 +93,20 @@ impl Typst {
         self.render(template, data, Format::Archival).await.map(Pdf)
     }
 
+    /// Renders `template` to a Factur-X (`ZUGFeRD`) invoice: a PDF/A-3b that carries `xml`, the same
+    /// invoice as EN 16931 XML, and names its profile in the metadata.
+    ///
+    /// The template needs no change. The profile is read from the XML.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error as [`archival`](Self::archival) does, or when `xml` names no Factur-X 1.0 profile.
+    pub async fn factur_x(&self, template: &str, data: &impl Serialize, xml: &str) -> laravel::Result<Pdf> {
+        self.render(template, data, Format::Invoice(Invoice::new(xml)?))
+            .await
+            .map(Pdf)
+    }
+
     /// Renders the first page of `template` to a PNG, at two pixels per point.
     ///
     /// # Errors
@@ -134,7 +150,7 @@ impl Typst {
         let mut encoded = Vec::new();
         ciborium::into_writer(&cbor(data), &mut encoded)?;
 
-        laravel::task::spawn_blocking(move || engine.render(&main, encoded, &now, format)).await?
+        laravel::task::spawn_blocking(move || engine.render(&main, encoded, &now, &format)).await?
     }
 }
 

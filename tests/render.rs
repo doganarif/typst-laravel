@@ -70,6 +70,25 @@ async fn an_archival_pdf_is_a_pdf_a_3_that_carries_its_attachment(app: Applicati
 }
 
 #[laravel::test(app = create)]
+async fn a_factur_x_invoice_names_its_profile_and_carries_the_xml(app: Application) {
+    let typst = app.resolve::<Typst>().await;
+    let xml = "<ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:factur-x.eu:1p0:minimum</ram:ID>\
+               </ram:GuidelineSpecifiedDocumentContextParameter>";
+
+    let pdf = typst.factur_x("invoice", &invoice(1), xml).await.unwrap();
+
+    assert!(contains(&pdf.0, "<fx:ConformanceLevel>MINIMUM</fx:ConformanceLevel>"));
+    assert!(contains(&pdf.0, "/Prev "));
+    assert!(pdf.0.ends_with(b"%%EOF\n"));
+    assert!(
+        typst
+            .factur_x("attached", &json!({ "xml": "" }), "<Invoice/>")
+            .await
+            .is_err()
+    );
+}
+
+#[laravel::test(app = create)]
 async fn a_png_is_the_first_page_as_an_image(app: Application) {
     let png = app.resolve::<Typst>().await.png("invoice", &invoice(1)).await.unwrap();
 
